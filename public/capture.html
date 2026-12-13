@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>imbuto — funnel</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div id="app">
+  <nav class="nav">
+    <div class="brand">
+      <svg class="funnel-icon" viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 4h18l-7 8v6l-4 2v-8z"/>
+      </svg>
+      imbuto
+    </div>
+    <div class="nav-links">
+      <a class="nav-link" href="/index.html">Vault</a>
+      <a class="nav-link active" href="/capture.html">Funnel</a>
+    </div>
+    <div class="nav-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-label">Checking…</span>
+    </div>
+  </nav>
+
+  <div class="funnel-layout">
+    <div class="chat-pane">
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg system">Send anything here — type it, snap it, draw it, say it or record it. The agent sorts it into your vault.</div>
+      </div>
+      <div class="chat-input-row">
+        <textarea id="chat-input" rows="1" placeholder="Type a note and press Enter…"></textarea>
+        <button class="btn btn-accent" id="chat-send">Send</button>
+      </div>
+    </div>
+
+    <div class="capture-pane">
+      <div class="capture-tabs">
+        <button class="capture-tab active" data-tab="camera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Camera
+        </button>
+        <button class="capture-tab" data-tab="draw">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Draw
+        </button>
+        <button class="capture-tab" data-tab="audio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v3"/></svg>
+          Audio
+        </button>
+        <button class="capture-tab" data-tab="video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg>
+          Video
+        </button>
+        <button class="capture-tab" data-tab="file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+          File
+        </button>
+      </div>
+
+      <div class="capture-body">
+        <!-- Camera -->
+        <div class="capture-view active" data-view="camera">
+          <div class="media-frame" id="camera-frame">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <img id="camera-shot" style="display:none" alt="" />
+            <div class="placeholder" id="camera-placeholder">Camera is off</div>
+          </div>
+          <div class="tool-row" id="camera-controls-idle">
+            <button class="btn btn-accent" id="camera-start">Start camera</button>
+          </div>
+          <div class="tool-row" id="camera-controls-live" style="display:none">
+            <button class="btn btn-accent" id="camera-snap">Snap photo</button>
+            <button class="btn" id="camera-stop">Stop</button>
+          </div>
+          <div class="tool-row" id="camera-controls-shot" style="display:none">
+            <button class="btn" id="camera-retake">Retake</button>
+          </div>
+          <textarea class="note-field" id="camera-note" rows="2" placeholder="Add a note about this photo (optional)…"></textarea>
+          <div class="capture-actions">
+            <button class="btn btn-accent" id="camera-send" disabled>Send to agent</button>
+          </div>
+        </div>
+
+        <!-- Draw -->
+        <div class="capture-view" data-view="draw">
+          <div class="media-frame" style="background:#fff">
+            <canvas id="draw-canvas"></canvas>
+          </div>
+          <div class="tool-row">
+            <div class="swatches" id="draw-swatches"></div>
+            <input type="range" id="draw-size" min="1" max="24" value="4" />
+            <button class="btn btn-sm" id="draw-clear">Clear</button>
+          </div>
+          <textarea class="note-field" id="draw-note" rows="2" placeholder="Add a note about this sketch (optional)…"></textarea>
+          <div class="capture-actions">
+            <button class="btn btn-accent" id="draw-send">Send to agent</button>
+          </div>
+        </div>
+
+        <!-- Audio -->
+        <div class="capture-view" data-view="audio">
+          <div class="media-frame">
+            <div class="placeholder" id="audio-placeholder">Microphone is off</div>
+            <audio id="audio-playback" controls style="display:none; width:90%"></audio>
+          </div>
+          <div class="tool-row">
+            <button class="btn btn-accent" id="audio-start">Start recording</button>
+            <button class="btn btn-danger" id="audio-stop" style="display:none">Stop</button>
+            <span class="rec-indicator" id="audio-rec-indicator" style="display:none"><span class="rec-dot"></span><span id="audio-timer">0:00</span></span>
+          </div>
+          <div class="tool-row" id="audio-controls-done" style="display:none">
+            <button class="btn btn-sm" id="audio-retake">Discard & retry</button>
+          </div>
+          <textarea class="note-field" id="audio-note" rows="2" placeholder="Transcribe or describe what you said (helps the agent sort it)…"></textarea>
+          <div class="capture-actions">
+            <button class="btn btn-accent" id="audio-send" disabled>Send to agent</button>
+          </div>
+        </div>
+
+        <!-- Video -->
+        <div class="capture-view" data-view="video">
+          <div class="media-frame">
+            <video id="video-live" autoplay playsinline muted></video>
+            <video id="video-playback" controls style="display:none"></video>
+            <div class="placeholder" id="video-placeholder">Camera is off</div>
+          </div>
+          <div class="tool-row">
+            <button class="btn btn-accent" id="video-start">Start camera</button>
+            <button class="btn btn-danger" id="video-record" style="display:none">● Record</button>
+            <button class="btn btn-danger" id="video-stop" style="display:none">Stop</button>
+            <span class="rec-indicator" id="video-rec-indicator" style="display:none"><span class="rec-dot"></span><span id="video-timer">0:00</span></span>
+          </div>
+          <div class="tool-row" id="video-controls-done" style="display:none">
+            <button class="btn btn-sm" id="video-retake">Discard & retry</button>
+          </div>
+          <textarea class="note-field" id="video-note" rows="2" placeholder="Describe this clip (optional)…"></textarea>
+          <div class="capture-actions">
+            <button class="btn btn-accent" id="video-send" disabled>Send to agent</button>
+          </div>
+        </div>
+
+        <!-- File -->
+        <div class="capture-view" data-view="file">
+          <div class="dropzone" id="file-dropzone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+            <span>Drag any file here, or click to choose</span>
+            <small>Documents, PDFs, photos from disk, anything — the agent will sort it</small>
+          </div>
+          <input type="file" id="file-input" style="display:none" />
+          <div class="file-preview" id="file-preview" style="display:none"></div>
+          <textarea class="note-field" id="file-note" rows="2" placeholder="Add a note about this file (optional)…"></textarea>
+          <div class="capture-actions">
+            <button class="btn btn-accent" id="file-send" disabled>Send to agent</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/capture.js"></script>
+</body>
+</html>

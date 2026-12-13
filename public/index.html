@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>imbuto — vault</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div id="app">
+  <nav class="nav">
+    <div class="brand">
+      <svg class="funnel-icon" viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 4h18l-7 8v6l-4 2v-8z"/>
+      </svg>
+      imbuto
+    </div>
+    <div class="nav-links">
+      <a class="nav-link active" href="/index.html">Vault</a>
+      <a class="nav-link" href="/capture.html">Funnel</a>
+    </div>
+    <div class="nav-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-label">Checking…</span>
+    </div>
+  </nav>
+
+  <div class="vault-layout">
+    <div class="graph-pane">
+      <div class="graph-toolbar">
+        <input type="search" id="search-input" placeholder="Search notes or tags…" />
+        <div class="view-toggle">
+          <button id="btn-graph-view" class="active">Graph</button>
+          <button id="btn-list-view">List</button>
+        </div>
+      </div>
+
+      <canvas id="graph-canvas"></canvas>
+
+      <div class="legend" id="legend"></div>
+
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <h2>Your vault is empty</h2>
+        <p>Nothing has come through the funnel yet. Go capture a thought, a photo, a sketch, a voice note or a clip — the agent will sort it and it'll show up here, linked to everything related.</p>
+        <a class="btn btn-accent" href="/capture.html">Open the funnel →</a>
+      </div>
+    </div>
+
+    <div class="list-view" id="list-view"></div>
+
+    <div class="side-panel" id="side-panel"></div>
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/graph.js"></script>
+</body>
+</html>
